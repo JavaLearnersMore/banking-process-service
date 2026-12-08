@@ -1,12 +1,15 @@
 package com.example.account.exception;
 
 import org.springframework.http.HttpStatus;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.example.account.dto.ApiResponse;
+
+import javax.servlet.http.HttpServletRequest;
 
 import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
@@ -54,51 +57,60 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(InsufficientFundsException.class)
     public ResponseEntity<Map<String, Object>>
     handleInsufficientFunds(
-            InsufficientFundsException ex) {
+            InsufficientFundsException ex,
+            HttpServletRequest request) {
 
         return buildResponse(
                 HttpStatus.UNPROCESSABLE_ENTITY,
-                ex.getMessage()
+                ex.getMessage(),
+                request
         );
     }
 
     @ExceptionHandler(AccountNotFoundException.class)
     public ResponseEntity<Map<String, Object>>
     handleAccountNotFound(
-            AccountNotFoundException ex) {
+            AccountNotFoundException ex,
+            HttpServletRequest request) {
 
         return buildResponse(
                 HttpStatus.NOT_FOUND,
-                ex.getMessage()
+                ex.getMessage(),
+                request
         );
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Map<String, Object>>
     handleBadRequest(
-            IllegalArgumentException ex) {
+            IllegalArgumentException ex,
+            HttpServletRequest request) {
 
         return buildResponse(
                 HttpStatus.BAD_REQUEST,
-                ex.getMessage()
+                ex.getMessage(),
+                request
         );
     }
 
     @ExceptionHandler(IllegalStateException.class)
     public ResponseEntity<Map<String, Object>>
     handleIllegalState(
-            IllegalStateException ex) {
+            IllegalStateException ex,
+            HttpServletRequest request) {
 
         return buildResponse(
                 HttpStatus.UNPROCESSABLE_ENTITY,
-                ex.getMessage()
+                ex.getMessage(),
+                request
         );
     }
 
     private ResponseEntity<Map<String, Object>>
     buildResponse(
             HttpStatus status,
-            String message) {
+            String message,
+            HttpServletRequest request) {
 
         Map<String, Object> response = new LinkedHashMap<>();
 
@@ -118,7 +130,7 @@ public class GlobalExceptionHandler {
                 "message",
                 message);
 
-        response.put("path","/core/api/v1/transactions/post");
+        response.put("path",request.getRequestURI());
 
         return ResponseEntity
                 .status(status)

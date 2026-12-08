@@ -6,6 +6,7 @@ import com.example.account.dto.AccountResponse;
 import com.example.account.dto.StatementResponse;
 import com.example.account.entity.Account;
 import com.example.account.exception.AccountAlreadyExistsException;
+import com.example.account.exception.AccountNotFoundException;
 import com.example.account.repository.AccountRepository;
 import com.example.account.repository.LedgerEntryRepository;
 
@@ -70,7 +71,7 @@ public class AccountService {
     public AccountResponse getBalance(String accountNumber) {
 
         Account account = accountRepository.findByAccountNumber(accountNumber)
-                .orElseThrow(() -> new RuntimeException("Account not found: " + accountNumber));
+                .orElseThrow(() -> new AccountNotFoundException("Account not found: " + accountNumber));
 
         return new AccountResponse(
                 account.getAccountNumber(),
